@@ -1,209 +1,101 @@
 <h1 align="center">Mystery Maze</h1>
-<h2 align="center">A web-based fantasy-themed puzzle and riddle-solving platform developed for the Digi Week Competition organized at J.C. Bose University of Science and Technology, YMCA.</h2>
-<h2>Overview</h2>
-<p>Mystery Maze is an interactive adventure game where participants solve riddles, progress through multiple locations, earn points, and compete on a live leaderboard. The platform was developed as part of a technical competition during Digi Week and combines storytelling, gamification, and logical problem-solving into a single experience.</p>
-<p>The application allows participants to navigate through different stages, answer riddles, track their progress, and compete against other teams in real time.</p>
-<h2>Competition Details</h2>
-<table align="center">
-    <tr>
-        <th>Field</th>
-        <th>Details</th>
-    </tr>
-    <tr>
-        <td><b>Event</b></td>
-        <td>Digi Week</td>
-    </tr>
-    <tr>
-        <td><b>Organization</b></td>
-        <td>J.C. Bose University of Science and Technology, YMCA</td>
-    </tr>
-    <tr>
-        <td><b>Category</b></td>
-        <td>Technical Competition</td>
-    </tr>
-    <tr>
-        <td><b>Project Type</b></td>
-        <td>Web Application</td>
-    </tr>
-    <tr>
-        <td><b>Theme</b></td>
-        <td>Harry Potter</td>
-    </tr>
-    <tr>
-        <td><b>Mode</b></td>
-        <td>Team Participation</td>
-    </tr>
-</table>
-<h2>Features</h2>
 
-* User Authentication
-* Team Registration
-* Interactive Riddle Challenges
-* Multi-Level Gameplay
-* Real-Time Leaderboard
-* Score Tracking System
-* Progress Saving
-* Fantasy-Themed User Interface
-* Firebase Cloud Integration
-* Responsive Design
-* Automatic Progress Recovery
-* Dynamic Question Handling
+<p align="center"><a href="https://mystermaze.vercel.app/"><strong>Live demo</strong></a> · <a href="#scoring">Scoring</a> · <a href="#architecture">Architecture</a> · <a href="#local-setup">Local setup</a> · <a href="https://github.com/tusharbanga">Tushar Banga</a></p>
 
-![Project Structure](assets/2.png)
-<h2>Technology Stack</h2>
-<h3>Frontend</h3>
+<h3 align="center">A campus treasure hunt where teams solve riddles, find real locations and race up a live leaderboard.</h3>
 
-* HTML5
-* CSS3
-* JavaScript (ES6)
-<h3>Backend Services</h3>
+<p align="center">Digi Week 2025 · J.C. Bose University of Science and Technology, YMCA<br>Next.js · JavaScript · Firebase Firestore · Vercel</p>
 
-* Firebase Authentication
-* Cloud Firestore
-<h3>Hosting and Deployment</h3>
+![Mystery Maze riddle challenge](assets/4.png)
 
-* Vercel
-<h3>Development Tools</h3>
+## How to play
 
-* Visual Studio Code
-* Git
-* GitHub
+1. The team leader signs in with the team's registered details and opens the maze.
+2. Read the clue, work out which campus location it describes and visit the spot to find the answer.
+3. Submit an answer. Each incorrect guess reduces the points available for that riddle. After five misses, the team moves on with zero points for that clue.
+4. Follow the elapsed time and live scores. The game saves partial attempts as well as completed riddles so a team can resume its round.
 
-![System Architecture](assets/1.png)
+The live demo opens the event site. Playing a round requires a registered team.
 
+## Scoring
 
-<h2>Database Design</h2>
-<h3>Collection: Users</h3>
+A team that solves its first clue immediately and its second on the third try earns **16 points**.
 
-```bash
-{
-  "uid": "user_id",
-  "name": "Player Name",
-  "email": "player@example.com",
-  "score": 120,
-  "currentLevel": 5
-}
+| Correct on attempt | 1 | 2 | 3 | 4 | 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Game calculation](public/riddles.html) | 10 | 8 | 6 | 4 | 2 |
+| [Published rules](public/rules.html) | 10 | 8 | 6 | 2 | 1 |
+
+The fourth and fifth attempts differ between the rules and the implementation. Organizers should settle those values before the next competition.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Entry[Next.js entry page] -->|Redirect| Home[Event home]
+    Home --> Rules[Competition rules]
+    Home --> Login[Team login]
+    Login -->|Registered team| Game
+    subgraph Browser[Game page in the browser]
+        Game[Riddle and elapsed timer] --> Check[Compare submitted answer]
+        Check -->|Retry available| Game
+        Check -->|Solved or out of attempts| Score[Calculate points]
+        Score -->|Next clue| Game
+        Board[Live leaderboard]
+    end
+    subgraph DB[Cloud Firestore]
+        Questions[(riddles)]
+        Progress[(progress)]
+        Teams[(teamScores)]
+    end
+    Login -->|Look up team| Teams
+    Questions -->|Clues| Game
+    Questions -->|Answer| Check
+    Game <-->|Resume and save attempts| Progress
+    Score -->|Update total| Teams
+    Teams -->|Live score updates| Board
 ```
-<h3>Collection: Team Scores</h3>
+
+[Next.js](pages/index.js) redirects visitors to [the event home](public/main.html). The [game page](public/riddles.html) reads Firestore directly and calculates points in the browser. For a competitive deployment, move answer checks and score updates to a trusted backend.
+
+<details>
+<summary>Original architecture and project structure</summary>
+
+![System architecture](assets/1.png)
+
+![Repository structure](assets/2.png)
+
+</details>
+
+## Screenshots
+
+| Team login | Competition rules |
+| --- | --- |
+| ![Team sign-in form](assets/3.png) | ![Rules and scoring instructions](assets/5.png) |
+
+## Local setup
+
+Install Node.js 22 and npm, then run the following commands.
 
 ```bash
-{
-  "teamName": "Mystic Wizards",
-  "score": 450
-}
-```
-<h3>Collection: Riddles</h3>
-
-```bash
-{
-  "id": "R1",
-  "question": "Sample Riddle",
-  "answer": "Sample Answer"
-}
-```
-<h2>Installation</h2>
-<h3>Clone Repository</h3>
-
-```bash
-git clone https://github.com/your-username/mystery-maze.git
-cd mystery-maze
-```
-<h3>Install Dependencies</h3>
-
-```bash
-npm install
-```
-<h3>Configure Firebase</h3>
-Create a Firebase Project and enable:
-
-* Firebase Authentication
-* Cloud Firestore
-Replace the Firebase configuration with your own credentials.
-
-```bash
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "XXXXXXX",
-  appId: "XXXXXXX"
-};
-```
-<h3>Running the Project Locally</h3>
-Start the development server:
-
-```bash
+git clone https://github.com/tusharbanga/mysterymaze.git
+cd mysterymaze
+npm ci
 npm run dev
 ```
-Open:
 
-```bash
-http://localhost:5500
-```
-<h2>Deployment</h2>
-<h3>Deploy on Vercel</h3>
-Install Vercel CLI:
+Open [localhost:3000](http://localhost:3000). The home page redirects to `/main.html`.
 
-```bash
-npm install -g vercel
-```
-<h3>Deploy:</h3>
-<p>vercel</p>
-<p>Production Deployment:</p>
+### Run a test round
 
-```bash
-vercel --prod
-```
-<h2>Screenshots</h2>
+Use a separate Firebase project for development. Update the Firebase configuration in [login.html](public/login.html) and [riddles.html](public/riddles.html) before submitting test data.
 
-![Login page](assets/3.png)
-<h3 align="center">Login Page</h3>
+| Firestore collection | Role |
+| --- | --- |
+| `teamScores` | Stores team records and totals. Login looks up the document by roll number. |
+| `riddles` | Supplies each clue and its expected answer through the `question` and `answer` fields. |
+| `progress` | Keeps partial attempts and solved riddles for each team. |
 
-![Rule Page](assets/5.png)
-<h3 align="center">Rules Page</h3>
+Register a test team and add sample riddles. Try an incorrect answer, reload to check that the attempt persists, then solve the clue and check the score in a second browser window.
 
-![Riddle](assets/4.png)
-<h3 align="center">Riddle Challenge Page</h3>
-<h2>Future Enhancements</h2>
-
-* Multiplayer Competition Mode
-* Admin Dashboard
-* AI Generated Riddles
-* Hint and Reward System
-* Achievement Badges
-* Analytics Dashboard
-* Mobile Application Version
-* Tournament Management System
-
-<h2>Learning Outcomes</h2>
-
-* Frontend Development using HTML, CSS, and JavaScript
-* Firebase Authentication Integration
-* Cloud Firestore Database Management
-* Real-Time Data Handling
-* Responsive UI Design
-* Event-Based Web Application Development
-* Team Collaboration and Project Management
-<h2>Live Demo</h2>
-
-```bash
-https://mystermaze.vercel.app
-```
-<h3>User Id</h3>
-
-```bash
-0
-```
-<h3>Team Name</h3>
-
-```bash
-Test
-```
-<h3>Password</h3>
-
-```bash
-0
-```
-<h2>License</h2>
-This project was developed for educational and competition purposes during Digi Week at J.C. Bose University of Science and Technology, YMCA.
+For a production build, run `npm run build` followed by `npm start`.
